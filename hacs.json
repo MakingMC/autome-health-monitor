@@ -1,0 +1,7 @@
+{
+  "name": "Autome Health Monitor",
+  "homeassistant": "2024.1.0",
+  "zip_release": true,
+  "filename": "autome_health.zip",
+  "render_readme": true
+}

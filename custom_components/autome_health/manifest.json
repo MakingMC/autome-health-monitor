@@ -1,0 +1,12 @@
+{
+  "domain": "autome_health",
+  "name": "Autome Health Monitor",
+  "version": "1.3.0",
+  "codeowners": ["@MakingMC"],
+  "config_flow": true,
+  "documentation": "https://github.com/MakingMC/autome-health-monitor",
+  "homeassistant": "2024.1.0",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "requirements": []
+}

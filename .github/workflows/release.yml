@@ -1,0 +1,53 @@
+name: Build HACS release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build, for example v1.3.0. Required when running manually."
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Resolve tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "name=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify integration version matches tag
+        run: |
+          tag="${{ steps.tag.outputs.name }}"
+          want="${tag#v}"
+          have=$(jq -r .version custom_components/autome_health/manifest.json)
+          if [ "$want" != "$have" ]; then
+            echo "Tag ($tag => $want) does not match manifest version ($have)" >&2
+            exit 1
+          fi
+
+      - name: Build integration zip
+        working-directory: custom_components
+        run: zip -r "$GITHUB_WORKSPACE/autome_health.zip" autome_health
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: ${{ steps.tag.outputs.name }}
+          generate_release_notes: true
+          files: autome_health.zip

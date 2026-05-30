@@ -1,0 +1,3 @@
+force_full_sync:
+  name: Force full sync
+  description: Immediately pushes a full Home Assistant health snapshot to the Autome Admin portal.
